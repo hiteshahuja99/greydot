@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { contact, services } from '../content.js'
 
-// FormSubmit (formsubmit.co) emails each enquiry to the address below. No server or key needed.
-const ENDPOINT = `https://formsubmit.co/ajax/${contact.email}`
+// Netlify Forms stores each enquiry and emails it using the notification set up in Netlify.
+// The form is registered by public/__forms.html.
+const ENDPOINT = '/__forms.html'
 
 const empty = { name: '', company: '', email: '', phone: '', service: services[0].name, role: '', message: '', honey: '' }
 
@@ -20,8 +21,10 @@ export default function Contact() {
     try {
       const res = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          'form-name': 'enquiry',
+          subject,
           name: form.name,
           company: form.company,
           email: form.email, // used as the reply-to address
@@ -29,14 +32,11 @@ export default function Contact() {
           service: form.service,
           role: form.role,
           message: form.message,
-          _subject: subject,
-          _template: 'table',
-          _honey: form.honey, // hidden field that only bots fill in
-        }),
+          'bot-field': form.honey, // hidden field that only bots fill in
+        }).toString(),
         signal: AbortSignal.timeout(15000),
       })
-      const data = await res.json()
-      if (!res.ok || String(data.success) !== 'true') throw new Error(data.message)
+      if (!res.ok) throw new Error(`Form submission failed: ${res.status}`)
       setForm(empty)
       setStatus('sent')
     } catch {
