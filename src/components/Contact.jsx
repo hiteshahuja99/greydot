@@ -87,7 +87,6 @@ export default function Contact() {
                 Your enquiry was not sent. <a href={`mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(details)}`}>Email it instead</a> to {contact.email}, or <a href={contact.whatsappHref} target="_blank" rel="noreferrer">message us on WhatsApp</a>.
               </>
             )}
-            {(status === 'idle' || status === 'sending') && 'Your details are sent to GreyDot through FormSubmit, an email delivery service.'}
           </div>
         </form>
       </div>
